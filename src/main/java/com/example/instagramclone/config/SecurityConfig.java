@@ -1,5 +1,6 @@
 package com.example.instagramclone.config;
 
+import com.example.instagramclone.security.jwt.JwtAuthenticationEntryPoint;
 import com.example.instagramclone.security.jwt.JwtAuthenticationFilter;
 import com.example.instagramclone.security.jwt.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtTokenProvider jwtTokenProvider;
+    private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -56,6 +58,11 @@ public class SecurityConfig {
                         // "반드시 인증된(로그인된)" 사용자만 접근할 수 있도록 철저하게 막아버립니다.
                         .anyRequest().authenticated()
 
+                )
+
+                // 🚨 핵심: 인증 예외가 발생하면 우리가 만든 EntryPoint가 출동하도록 설정!
+                .exceptionHandling(exception ->
+                        exception.authenticationEntryPoint(jwtAuthenticationEntryPoint)
                 )
 
                 // Step 2: "SecurityContext 에 신분증 걸어두기" (Filter 등록)
