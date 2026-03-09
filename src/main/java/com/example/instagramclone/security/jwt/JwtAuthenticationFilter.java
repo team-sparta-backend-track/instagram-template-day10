@@ -1,5 +1,6 @@
 package com.example.instagramclone.security.jwt;
 
+import com.example.instagramclone.security.dto.LoginUserInfoDto;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,10 +55,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Long memberId = jwtTokenProvider.getMemberId(token);
             String role = jwtTokenProvider.getRole(token);
 
+            // [변경점] SecurityContext에 단순 Long 타입이 아닌 LoginUserInfoDto 객체를 담아줍니다!
+            LoginUserInfoDto loginUser = LoginUserInfoDto.builder()
+                    .id(memberId)
+                    .build();
+
             // 토큰에서 추출한 정보로 Authentication(인증 도장) 객체 생성
             // Principal(주체)로 memberId를 넣고, Credentials(비밀번호)는 null 처리, Authorities(권한) 부여
             Authentication authentication = new UsernamePasswordAuthenticationToken(
-                    memberId,
+                    loginUser,
                     null,
                     Collections.singletonList(new SimpleGrantedAuthority(StringUtils.hasText(role) ? role : "ROLE_USER")) // 토큰에서 추출한 권한 사용, 없으면 기본값
             );

@@ -1,6 +1,8 @@
 package com.example.instagramclone.controller.rest;
 
 import com.example.instagramclone.domain.post.dto.response.PostCreateResponse;
+import com.example.instagramclone.security.annotation.LoginUser;
+import com.example.instagramclone.security.dto.LoginUserInfoDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.data.domain.Pageable;
@@ -40,10 +42,13 @@ public class PostController {
     public ResponseEntity<ApiResponse<PostCreateResponse>> createPost(
             @RequestPart("feed") PostCreateRequest request,
             @RequestPart(value = "images", required = false) List<MultipartFile> images,
-            @AuthenticationPrincipal Long userId
+            // Q. 방금까지 있던 @AuthenticationPrincipal 은 어디 갔나요?
+            // A. 이제 우리가 직접 만든 @LoginUser 가 이 정보를 LoginUserInfoDto 로 변환해줍니다!
+            // 덕분에 컨트롤러는 시큐리티 프레임워크와 완전히 독립된 우리만의 DTO를 사용할 수 있습니다.
+            @LoginUser LoginUserInfoDto loginUser
     ) throws IOException {
 
-        Long postId = postService.create(request, images, userId);
+        Long postId = postService.create(request, images, loginUser.id());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(PostCreateResponse.from(postId)));
@@ -55,14 +60,7 @@ public class PostController {
     public ResponseEntity<ApiResponse<FeedResponse<PostResponse>>> getFeed(
             @RequestParam(name = "page", defaultValue = "1") int page,
             @RequestParam(name = "size", defaultValue = "5") int size,
-            // Step 4: "@AuthenticationPrincipal 로 우아하게 유저 정보 받기"
-            // Q. 방금까지 있던 @SessionAttribute 랑 지저분한 null 체크 로직은 어디 갔나요?
-            // A. 우리가 방금 만든 '보안 요원(JwtAuthenticationFilter)'이 정상적인 토큰을 확인하면,
-            //    SecurityContextHolder(화이트보드)에 `memberId`를 적어두고 통과시킵니다.
-            //    스프링 시큐리티의 @AuthenticationPrincipal 은 그 화이트보드를 확인해서
-            //    여기에 `memberId`를 "주사기처럼 쏙!" 꽂아주는 마법의 어노테이션입니다!
-            //    덕분에 컨트롤러는 "토큰이 정상인가?" 에 대한 고민을 1도 안 해도 됩니다. 완전 깔끔하죠?
-            @AuthenticationPrincipal Long userId
+            @LoginUser LoginUserInfoDto loginUser
     ) {
 
 
