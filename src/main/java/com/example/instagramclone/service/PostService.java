@@ -45,8 +45,16 @@ public class PostService {
             throw new MemberException(MemberErrorCode.UNAUTHORIZED_ACCESS);
         }
 
-        // JPA의 프록시를 활용하는 로직으로 변경하여 불필요한 SELECT 쿼리를 없애보세요. (getReferenceById 활용)
-        Member writer = memberService.getMemberById(loginMemberId);
+        // Step 5: [실무 핵심] "토큰 안에 다 있는데 굳이 DB 가야 해? (getReferenceById)"
+        // Q. memberService.getMemberById(loginMemberId) 를 쓰면 안 되나요?
+        // A. 안 될 건 없지만, Post(자식)를 저장할 때 FK인 member_id 번호만 있으면 되는데,
+        //    굳이 DB에 진짜 SELECT 쿼리를 날려서 Member(부모) 전체를 다 캐올 필요가 전혀 없습니다! (낭비)
+        //
+        // 고수의 방법: Hibernate의 프록시(가짜 객체) 기술을 활용하는 getReferenceById()를 씁니다.
+        // 이 녀석은 DB를 전혀 찌르지 않고, 속이 텅 빈 가짜 객체(Proxy)에 ID 값 껍데기만 씌워서 가져옵니다.
+        // 덕분에 불필요한 SELECT 쿼리 1회를 우아하게 없앨 수 있는 실무 최적화 기법입니다.
+        Member writer = memberService.getReferenceById(loginMemberId);
+
 
         Post post = Post.builder()
                 .content(request.content())

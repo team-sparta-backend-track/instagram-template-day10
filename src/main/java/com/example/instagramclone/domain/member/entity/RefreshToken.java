@@ -2,22 +2,34 @@ package com.example.instagramclone.domain.member.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "refresh_tokens")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class RefreshToken {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // TODO: [실습 5-1] memberId 와 token 필드를 선언하고, 생성자(@Builder)를 만들어주세요.
+    @Column(nullable = false, unique = true)
+    private Long memberId; // 1명의 유저는 1개의 RefreshToken만 가지도록 설계 (다중 기기 로그인은 심화)
 
+    @Column(nullable = false, length = 512)
+    private String token;
+
+    @Builder
+    public RefreshToken(Long memberId, String token) {
+        this.memberId = memberId;
+        this.token = token;
+    }
+
+    // 기존 토큰을 새로운 토큰으로 교체 (더티 체킹 활용)
     public void updateToken(String newToken) {
-        // TODO: [실습 6] 기존 토큰 값을 새로운 토큰 값으로 교체하는 메서드를 완성하세요.
+        this.token = newToken;
     }
 }
